@@ -58,39 +58,40 @@ if (files.length === 0) {
 const processed = files.map(processFile);
 
 if (isJson) {
-  console.log(JSON.stringify(processed, null, 2));
-  process.exit(0);
-}
-
-let resultText = '';
-if (isRaw) {
-  resultText = processed.map(p => p.slimmedContent).join('\n\n');
+  process.stdout.write(JSON.stringify(processed, null, 2) + '\n', () => {
+    process.exit(0);
+  });
 } else {
-  resultText = formatAsMarkdown(processed, showTokens);
-}
-
-if (outputFile) {
-  fs.writeFileSync(outputFile, resultText, 'utf-8');
-  console.log(`Context saved to ${outputFile}`);
-} else {
-  console.log(resultText);
-}
-
-if (showTokens) {
-  let totalOriginal = 0;
-  let totalSlimmed = 0;
-
-  for (const item of processed) {
-    totalOriginal += item.metrics.originalTokens;
-    totalSlimmed += item.metrics.slimmedTokens;
+  let resultText = '';
+  if (isRaw) {
+    resultText = processed.map(p => p.slimmedContent).join('\n\n');
+  } else {
+    resultText = formatAsMarkdown(processed, showTokens);
   }
 
-  const saved = totalOriginal - totalSlimmed;
-  const pct = totalOriginal > 0 ? ((saved / totalOriginal) * 100).toFixed(1) : '0.0';
+  if (outputFile) {
+    fs.writeFileSync(outputFile, resultText, 'utf-8');
+    console.log(`Context saved to ${outputFile}`);
+  } else {
+    console.log(resultText);
+  }
 
-  console.error('\n--- Token Reduction Summary ---');
-  console.error(`Files processed:  ${processed.length}`);
-  console.error(`Original tokens:  ${totalOriginal.toLocaleString()}`);
-  console.error(`Slimmed tokens:   ${totalSlimmed.toLocaleString()}`);
-  console.error(`Tokens saved:     ${saved.toLocaleString()} (${pct}% reduction)`);
+  if (showTokens) {
+    let totalOriginal = 0;
+    let totalSlimmed = 0;
+
+    for (const item of processed) {
+      totalOriginal += item.metrics.originalTokens;
+      totalSlimmed += item.metrics.slimmedTokens;
+    }
+
+    const saved = totalOriginal - totalSlimmed;
+    const pct = totalOriginal > 0 ? ((saved / totalOriginal) * 100).toFixed(1) : '0.0';
+
+    console.error('\n--- Token Reduction Summary ---');
+    console.error(`Files processed:  ${processed.length}`);
+    console.error(`Original tokens:  ${totalOriginal.toLocaleString()}`);
+    console.error(`Slimmed tokens:   ${totalSlimmed.toLocaleString()}`);
+    console.error(`Tokens saved:     ${saved.toLocaleString()} (${pct}% reduction)`);
+  }
 }

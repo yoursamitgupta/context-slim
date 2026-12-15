@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { slimJavaScript } from '../parsers/javascript.js';
 import { slimPython } from '../parsers/python.js';
+import { slimRust } from '../parsers/rust.js';
 import { computeReduction } from './tokens.js';
 
 const DEFAULT_IGNORE = new Set([
@@ -10,6 +11,7 @@ const DEFAULT_IGNORE = new Set([
   '.next',
   'dist',
   'build',
+  'target',
   'coverage',
   '.venv',
   'venv',
@@ -26,6 +28,9 @@ export function getLanguageForFile(filePath) {
   if (['.py', '.pyi'].includes(ext)) {
     return 'python';
   }
+  if (ext === '.rs') {
+    return 'rust';
+  }
   return null;
 }
 
@@ -38,6 +43,8 @@ export function processFile(filePath) {
     slimmed = slimJavaScript(content);
   } else if (lang === 'python') {
     slimmed = slimPython(content);
+  } else if (lang === 'rust') {
+    slimmed = slimRust(content);
   }
 
   const metrics = computeReduction(content, slimmed);
